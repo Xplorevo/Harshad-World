@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { getScrollRevealProps } from "@/lib/motion";
 
 interface Props {
   children: ReactNode;
@@ -10,6 +11,7 @@ interface Props {
 
 /** Glass card with a subtle 3D tilt that follows the pointer. */
 const TiltCard = ({ children, className = "", intensity = 8, delay = 0 }: Props) => {
+  const reducedMotion = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -21,12 +23,10 @@ const TiltCard = ({ children, className = "", intensity = 8, delay = 0 }: Props)
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
-      style={{ rotateX, rotateY, transformPerspective: 900 }}
+      {...getScrollRevealProps(reducedMotion, { delay, distance: 18, amount: 0.2 })}
+      style={{ rotateX: reducedMotion ? 0 : rotateX, rotateY: reducedMotion ? 0 : rotateY, transformPerspective: 900 }}
       onPointerMove={(e) => {
+        if (reducedMotion || e.pointerType !== "mouse") return;
         const r = ref.current?.getBoundingClientRect();
         if (!r) return;
         x.set((e.clientX - r.left) / r.width - 0.5);

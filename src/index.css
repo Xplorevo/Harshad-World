@@ -219,6 +219,8 @@
       radial-gradient(50% 50% at 85% 15%, hsl(var(--violet) / 0.18) 0%, transparent 60%),
       radial-gradient(55% 55% at 60% 90%, hsl(var(--cyan) / 0.16) 0%, transparent 60%);
     filter: blur(0.5px);
+    animation: aurora-drift 28s ease-in-out infinite alternate;
+    will-change: transform;
   }
 
   .noise::after {
@@ -318,6 +320,11 @@
   66% { border-radius: 35% 65% 55% 45% / 52% 63% 37% 48%; transform: translate3d(-16px,18px,0) scale(0.96); }
 }
 
+@keyframes aurora-drift {
+  from { transform: translate3d(-1.25%, -0.75%, 0) scale(1.015); }
+  to { transform: translate3d(1.25%, 0.75%, 0) scale(1.045); }
+}
+
 @keyframes caret {
   0%, 45% { opacity: 1; }
   55%, 100% { opacity: 0; }
@@ -336,4 +343,8 @@
   background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.12), transparent);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora { animation: none; will-change: auto; }
 }
